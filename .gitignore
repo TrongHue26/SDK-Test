@@ -30,3 +30,6 @@
 *.keystore
 *.jks
 crashlytics-build.properties
+*.slnx
+.utmp/
+*_BurstDebugInformation_DoNotShip/
