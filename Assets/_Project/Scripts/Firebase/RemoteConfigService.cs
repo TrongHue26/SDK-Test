@@ -12,13 +12,24 @@ namespace SDKDemo
         private const string RewardAmountKey = "reward_amount";
         private const string AdsEnabledKey = "ads_enabled";
         private const string IapEnabledKey = "iap_enabled";
+        private const string BlockSpeedKey = "block_speed";
+        private const string AdNetworkKey = "ad_network";
+        private const long DefaultRewardAmount = 100;
+        private const float DefaultBlockSpeed = 3.5f;
+        private const string DefaultAdNetwork = "admob";
 
         public event Action OnUpdated;
 
+        private bool _isReady;
+
         public string WelcomeMessage => Config.GetValue(WelcomeMessageKey).StringValue;
-        public long RewardAmount => Config.GetValue(RewardAmountKey).LongValue;
         public bool AdsEnabled => Config.GetValue(AdsEnabledKey).BooleanValue;
         public bool IapEnabled => Config.GetValue(IapEnabledKey).BooleanValue;
+
+        // Read by the game before Firebase is ready, so they fall back to local defaults
+        public long RewardAmount => _isReady ? Config.GetValue(RewardAmountKey).LongValue : DefaultRewardAmount;
+        public float BlockSpeed => _isReady ? (float)Config.GetValue(BlockSpeedKey).DoubleValue : DefaultBlockSpeed;
+        public string AdNetwork => _isReady ? Config.GetValue(AdNetworkKey).StringValue : DefaultAdNetwork;
 
         private static FirebaseRemoteConfig Config => FirebaseRemoteConfig.DefaultInstance;
 
@@ -28,13 +39,16 @@ namespace SDKDemo
             var defaults = new Dictionary<string, object>
             {
                 { WelcomeMessageKey, "Welcome (default)" },
-                { RewardAmountKey, 100 },
+                { RewardAmountKey, DefaultRewardAmount },
                 { AdsEnabledKey, true },
-                { IapEnabledKey, true }
+                { IapEnabledKey, true },
+                { BlockSpeedKey, DefaultBlockSpeed },
+                { AdNetworkKey, DefaultAdNetwork }
             };
 
             Config.SetDefaultsAsync(defaults).ContinueWithOnMainThread(_ =>
             {
+                _isReady = true;
                 OnUpdated?.Invoke();
                 FetchAndActivate();
             });
@@ -53,7 +67,7 @@ namespace SDKDemo
 
                 Config.ActivateAsync().ContinueWithOnMainThread(_ =>
                 {
-                    Debug.Log($"[RemoteConfig] Activated. reward_amount = {RewardAmount}");
+                    Debug.Log($"[RemoteConfig] Activated. reward_amount = {RewardAmount}, ad_network = {AdNetwork}");
                     OnUpdated?.Invoke();
                 });
             });

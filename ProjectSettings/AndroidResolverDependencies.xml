@@ -1,6 +1,12 @@
 <dependencies>
   <packages>
+    <package>androidx.constraintlayout:constraintlayout:2.1.4</package>
+    <package>androidx.fragment:fragment:1.7.1</package>
+    <package>androidx.lifecycle:lifecycle-process:2.6.2</package>
+    <package>com.applovin:applovin-sdk:13.7.0</package>
+    <package>com.google.android.gms:play-services-ads:25.5.0</package>
     <package>com.google.android.gms:play-services-base:18.11.1</package>
+    <package>com.google.android.ump:user-messaging-platform:4.0.0</package>
     <package>com.google.firebase:firebase-analytics:24.0.0</package>
     <package>com.google.firebase:firebase-analytics-unity:14.2.0</package>
     <package>com.google.firebase:firebase-app-unity:14.2.0</package>
@@ -21,7 +27,7 @@
     <file>Assets/GeneratedLocalRepo/Firebase/m2repository/com/google/firebase/firebase-crashlytics-unity/14.2.0/firebase-crashlytics-unity-14.2.0.pom</file>
   </files>
   <settings>
-    <setting name="androidAbis" value="arm64-v8a" />
+    <setting name="androidAbis" value="arm64-v8a,armeabi-v7a,x86_64" />
     <setting name="bundleId" value="com.sdkdemo.integration" />
     <setting name="explodeAars" value="True" />
     <setting name="gradleBuildEnabled" value="True" />
