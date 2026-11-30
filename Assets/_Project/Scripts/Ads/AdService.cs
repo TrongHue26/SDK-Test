@@ -15,6 +15,7 @@ namespace SDKDemo
         private readonly AdNetwork _admob;
         private readonly AdNetwork _max;
         private bool _bannerWanted;
+        private bool _quitting;
 
         private AdNetwork Preferred =>
             string.Equals(_remoteConfig.AdNetwork?.Trim(), "max", StringComparison.OrdinalIgnoreCase) ? _max : _admob;
@@ -29,6 +30,7 @@ namespace SDKDemo
             _admob = new AdMobAds(analytics);
             _max = new MaxAds(analytics);
 
+            UnityEngine.Application.quitting += () => _quitting = true;
             _admob.Message += Notify;
             _max.Message += Notify;
             _admob.Initialized += () => SetBannerVisible(_bannerWanted);
@@ -103,6 +105,9 @@ namespace SDKDemo
 
         public void ShowBannerOn(AdNetwork network, bool visible)
         {
+            // screens get OnDisable on quit, after the SDK banner objects are already destroyed
+            if (_quitting) return;
+
             (network == _admob ? _max : _admob).SetBannerVisible(false);
             network.SetBannerVisible(visible);
         }
