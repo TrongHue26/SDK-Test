@@ -63,7 +63,7 @@ Phần này chưa test được trên máy thật. AppLovin đang tạm ngưng n
 Trên máy chưa có key thì thẻ MAX trong SDK Lab sẽ ghi "Not configured", game tự dùng AdMob nên không bị ảnh hưởng.
 
 Nếu anh/chị có key thì làm như sau:
-1. Trong Unity vào AppLovin > Integration Manager, dán SDK Key.
+1. Trong Unity vào AppLovin > Integration Manager, dán SDK Key. MAX Ad Review đang tắt vì nó cần key, có key rồi thì bật lại ở đây nếu muốn.
 2. Điền 3 ad unit ID (Android) vào đầu file `Assets/_Project/Scripts/Ads/MaxAds.cs`.
 3. Build lại, vào SDK Lab bấm các nút ở thẻ AppLovin MAX. Muốn game dùng MAX luôn thì đổi `ad_network` thành `max` trên Remote Config.
 
