@@ -26,14 +26,13 @@ namespace SDKDemo
         public bool AdsEnabled => Config.GetValue(AdsEnabledKey).BooleanValue;
         public bool IapEnabled => Config.GetValue(IapEnabledKey).BooleanValue;
 
-        // Read by the game before Firebase is ready, so they fall back to local defaults
+        // read before Firebase is ready too
         public long RewardAmount => _isReady ? Config.GetValue(RewardAmountKey).LongValue : DefaultRewardAmount;
-        public float BlockSpeed => _isReady ? (float)Config.GetValue(BlockSpeedKey).DoubleValue : DefaultBlockSpeed;
+        public float BlockSpeed => _isReady ? Mathf.Max(1f, (float)Config.GetValue(BlockSpeedKey).DoubleValue) : DefaultBlockSpeed;
         public string AdNetwork => _isReady ? Config.GetValue(AdNetworkKey).StringValue : DefaultAdNetwork;
 
         private static FirebaseRemoteConfig Config => FirebaseRemoteConfig.DefaultInstance;
 
-        // Sets local defaults so the app works offline, then fetches the server values
         public void Initialize()
         {
             var defaults = new Dictionary<string, object>
@@ -56,7 +55,7 @@ namespace SDKDemo
 
         public void FetchAndActivate()
         {
-            // shortcut: zero cache so every tap hits the server for the demo, use the default 12h in production
+            // 0 for testing, default is 12h
             Config.FetchAsync(TimeSpan.Zero).ContinueWithOnMainThread(fetchTask =>
             {
                 if (fetchTask.IsFaulted || fetchTask.IsCanceled)

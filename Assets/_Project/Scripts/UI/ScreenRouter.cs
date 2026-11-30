@@ -18,7 +18,7 @@ namespace SDKDemo
         // Order must match ScreenId
         [SerializeField] private GameObject[] _screens;
 
-        // Screens stay active in the scene so their Awake runs, hidden here once everything is bound
+        // screens start active so Awake runs
         private void Start()
         {
             Show(ScreenId.Home);

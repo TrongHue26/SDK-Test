@@ -45,7 +45,7 @@ namespace SDKDemo
                 Handheld.Vibrate();
         }
 
-        // Short sine sweep with a fade out, avoids shipping audio files for two beeps
+        // generated beep, no audio assets
         private static AudioClip CreateSweep(string clipName, float fromHz, float toHz, float duration)
         {
             var samples = new float[Mathf.CeilToInt(SampleRate * duration)];

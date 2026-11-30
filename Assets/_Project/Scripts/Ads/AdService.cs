@@ -2,7 +2,7 @@ using System;
 
 namespace SDKDemo
 {
-    // Game-facing ads: Remote Config "ad_network" picks AdMob or MAX, the other one covers when the pick has no fill
+    // Remote Config "ad_network" picks the network, the other one is the fallback
     public class AdService
     {
         public event Action<string> Message;
@@ -19,7 +19,7 @@ namespace SDKDemo
         private AdNetwork Preferred =>
             string.Equals(_remoteConfig.AdNetwork?.Trim(), "max", StringComparison.OrdinalIgnoreCase) ? _max : _admob;
         private AdNetwork Backup => Preferred == _max ? _admob : _max;
-        // Banner sticks to the preferred network unless that SDK never came up (e.g. MAX without a key)
+        // MAX without a key never initializes
         private AdNetwork BannerNetwork => Preferred.IsInitialized || !Backup.IsInitialized ? Preferred : Backup;
 
         public AdService(PlayerData player, AnalyticsService analytics, RemoteConfigService remoteConfig)
@@ -31,7 +31,6 @@ namespace SDKDemo
 
             _admob.Message += Notify;
             _max.Message += Notify;
-            // Re-pick the banner network whenever an SDK comes up or the config changes
             _admob.Initialized += () => SetBannerVisible(_bannerWanted);
             _max.Initialized += () => SetBannerVisible(_bannerWanted);
             _remoteConfig.OnUpdated += () => SetBannerVisible(_bannerWanted);
@@ -56,7 +55,6 @@ namespace SDKDemo
             ShowRewarded(network, placement, onRewarded);
         }
 
-        // Explicit network, used by the SDK Lab test buttons
         public void ShowRewarded(AdNetwork network, string placement, Action onRewarded)
         {
             network.LogAd("rewarded", "request", placement);
@@ -83,7 +81,7 @@ namespace SDKDemo
             ShowInterstitial(network, placement, onClosed);
         }
 
-        // No "remove ads" check here, the SDK Lab must be able to show one on demand
+        // no remove ads check, used by SDK Lab
         public void ShowInterstitial(AdNetwork network, string placement, Action onClosed)
         {
             network.LogAd("interstitial", "request", placement);

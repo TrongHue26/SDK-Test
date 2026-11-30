@@ -12,7 +12,7 @@ namespace SDKDemo
         public const string Coins500 = "coins_500";
         public const string Coins2500 = "coins_2500";
         public const string RemoveAds = "remove_ads";
-        private const string TestStoreName = "fake"; // Unity IAP keeps its FakeAppStore class internal
+        private const string TestStoreName = "fake"; // FakeAppStore is internal
 
         private static readonly List<ProductDefinition> Products = new()
         {
@@ -79,7 +79,7 @@ namespace SDKDemo
                 return;
             }
 
-            // Unity's restore only runs on Google Play / App Store, the test store just re-reads its purchases
+            // RestoreTransactions only exists on Google Play / App Store
             if (_usingTestStore)
             {
                 _store.FetchPurchases();
@@ -101,7 +101,7 @@ namespace SDKDemo
                 _store = UnityIAPServices.StoreController(storeName);
                 _usingTestStore = (storeName ?? UnityIAPServices.GetDefaultStore()) == TestStoreName;
 
-                // Pending orders from an earlier session can arrive right after Connect, so subscribe first
+                // subscribe before Connect, pending orders can arrive right away
                 _store.OnStoreConnected += OnStoreConnected;
                 _store.OnStoreDisconnected += OnStoreDisconnected;
                 _store.OnProductsFetched += OnProductsFetched;
@@ -118,14 +118,12 @@ namespace SDKDemo
             }
             catch (Exception e)
             {
-                // async void would otherwise surface this as an unhandled exception, the game keeps running without IAP
                 Debug.LogException(e);
                 SetStatus("Store unavailable");
             }
         }
 
-        // Google Play is unusable when the app is not published on Play Console (emulator, reviewer device),
-        // so the demo falls back to Unity's test store and labels it clearly
+        // Play Billing fails while the app is not on Play Console, fall back to Unity's test store
         private void UseTestStore(string reason)
         {
             if (_usingTestStore)
@@ -192,7 +190,6 @@ namespace SDKDemo
             UseTestStore("Product fetch failed");
         }
 
-        // Re-applies remove_ads after reinstall or on a new device
         private void OnPurchasesFetched(Orders orders)
         {
             if (orders.ConfirmedOrders.Any(order => Contains(order, RemoveAds)) && !_player.AdsRemoved)
@@ -208,7 +205,7 @@ namespace SDKDemo
             Debug.LogWarning($"[IAP] Purchases fetch failed: {failure.Message}");
         }
 
-        // Grant and save first, confirm last, so a crash in between re-delivers the order instead of losing it
+        // grant + save before confirm, a crash in between re-delivers the order
         private void OnPurchasePending(PendingOrder order)
         {
             var transactionId = order.Info.TransactionID;

@@ -81,7 +81,6 @@ namespace SDKDemo
             });
         }
 
-        // Pays out the run, then shows an interstitial every few runs before moving on
         public void LeaveRun(bool playAgain)
         {
             Settle();

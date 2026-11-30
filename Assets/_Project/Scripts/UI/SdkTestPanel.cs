@@ -4,7 +4,6 @@ using UnityEngine.UI;
 
 namespace SDKDemo
 {
-    // SDK Lab buttons that hit each SDK directly, independent of the game flow and Remote Config
     public class SdkTestPanel : MonoBehaviour
     {
         private const string Placement = "sdk_lab";
@@ -45,7 +44,7 @@ namespace SDKDemo
 
         private void OnDisable()
         {
-            // Test banners belong to this screen only, the game re-shows its own banner on Home
+            // Home shows its own banner again
             if (_ads != null && _bannerNetwork != null)
                 _ads.ShowBannerOn(_bannerNetwork, false);
             _bannerNetwork = null;

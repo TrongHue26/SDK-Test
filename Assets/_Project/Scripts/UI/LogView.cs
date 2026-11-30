@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace SDKDemo
 {
-    // Mirrors Debug.Log to the screen so SDK callbacks are visible on device
     public class LogView : MonoBehaviour
     {
         [SerializeField] private TMP_Text _text;

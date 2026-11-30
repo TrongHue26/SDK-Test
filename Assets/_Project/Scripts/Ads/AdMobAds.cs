@@ -10,7 +10,7 @@ namespace SDKDemo
 {
     public class AdMobAds : AdNetwork
     {
-        // Google's public test ad units, swap for real units from the AdMob console before release
+        // Google test ad units
 #if UNITY_IOS
         private const string BannerId = "ca-app-pub-3940256099942544/2934735716";
         private const string InterstitialId = "ca-app-pub-3940256099942544/4411468910";
@@ -21,8 +21,7 @@ namespace SDKDemo
         private const string RewardedId = "ca-app-pub-3940256099942544/5224354917";
 #endif
 
-        // Ad Inspector only opens on test devices: the Nox emulator used in development, add yours from the
-        // "setTestDeviceIds" line AdMob prints in logcat
+        // Ad Inspector only opens on test devices, the hashed id is printed in logcat
         private static readonly List<string> TestDeviceIds = new() { "5BC731006E5E34B416C14647A7631414" };
 
         public override string Name => "admob";
@@ -42,12 +41,10 @@ namespace SDKDemo
         {
         }
 
-        // Consent first (GDPR/UMP), then the SDK, so no ad is requested before the user has answered
         public override void Initialize()
         {
-            // Callbacks arrive on the Android thread so analytics fire while Unity is paused behind a fullscreen ad,
-            // anything touching game state is pushed back to the Unity thread through OnMain
-            _ = MobileAds.Instance; // creates the plugin's main thread executor used by OnMain
+            // Ad callbacks come on the Android thread (Unity is paused behind a fullscreen ad), game state goes through OnMain
+            _ = MobileAds.Instance; // creates the executor OnMain uses
 
             ConsentInformation.Update(new ConsentRequestParameters(), updateError => OnMain(() =>
             {
@@ -90,7 +87,6 @@ namespace SDKDemo
                 {
                     ad.Destroy();
                     LoadRewarded();
-                    // Reward is applied after the ad closes so the game never resumes behind the ad
                     if (earned)
                         onRewarded?.Invoke();
                 });
@@ -190,6 +186,7 @@ namespace SDKDemo
                 if (error != null || ad == null)
                 {
                     Debug.LogWarning($"[Ads] AdMob interstitial load failed: {error?.GetMessage()}");
+                    RetryLater(LoadInterstitial);
                     return;
                 }
 
@@ -209,6 +206,7 @@ namespace SDKDemo
                 if (error != null || ad == null)
                 {
                     Debug.LogWarning($"[Ads] AdMob rewarded load failed: {error?.GetMessage()}");
+                    RetryLater(LoadRewarded);
                     return;
                 }
 
@@ -224,7 +222,7 @@ namespace SDKDemo
             _banner.OnBannerAdLoaded += () =>
             {
                 LogAd("banner", "loaded");
-                // A finished load can make the view visible again, so re-apply what the current screen wants
+                // a finished load shows the view again
                 OnMain(() => SetBannerVisible(_bannerWanted));
             };
             _banner.OnBannerAdLoadFailed += error => LogAd("banner", "failed", null, new Parameter("error", error.GetMessage()));

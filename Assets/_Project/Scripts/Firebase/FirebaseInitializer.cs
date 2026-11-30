@@ -9,7 +9,6 @@ namespace SDKDemo
     {
         public bool IsReady { get; private set; }
 
-        // Checks Google Play services on the device, then creates the default FirebaseApp
         public void Initialize(Action<bool> onComplete)
         {
             FirebaseApp.CheckAndFixDependenciesAsync().ContinueWithOnMainThread(task =>

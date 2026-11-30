@@ -7,12 +7,12 @@ namespace SDKDemo
 {
     public class MaxAds : AdNetwork
     {
-        // Ad units from dash.applovin.com (Android), the SDK key goes in AppLovin > Integration Manager
+        // Android ad unit ids from the AppLovin dashboard, SDK key goes in AppLovin > Integration Manager
         private const string BannerUnit = "";
         private const string InterstitialUnit = "";
         private const string RewardedUnit = "";
 
-        // MAX plays its own stub ads in the Editor without an SDK key, any non-empty id is enough there
+        // Editor shows MAX stub ads for any id
         private static string BannerId => Resolve(BannerUnit, "editor-stub-banner");
         private static string InterstitialId => Resolve(InterstitialUnit, "editor-stub-interstitial");
         private static string RewardedId => Resolve(RewardedUnit, "editor-stub-rewarded");
@@ -48,7 +48,6 @@ namespace SDKDemo
 
             SetStatus("Initializing...");
 
-            // Same threading rule as AdMob: analytics right away, game state on the Unity thread
             MaxSdkBase.InvokeEventsOnUnityMainThread = false;
             MaxEventExecutor.InitializeIfNeeded();
 
@@ -116,7 +115,10 @@ namespace SDKDemo
         {
             MaxSdkCallbacks.Rewarded.OnAdLoadedEvent += (_, _) => Debug.Log("[Ads] MAX rewarded loaded");
             MaxSdkCallbacks.Rewarded.OnAdLoadFailedEvent += (_, error) =>
+            {
                 Debug.LogWarning($"[Ads] MAX rewarded load failed: {error.Message}");
+                OnMain(() => RetryLater(() => MaxSdk.LoadRewardedAd(RewardedId)));
+            };
             MaxSdkCallbacks.Rewarded.OnAdDisplayedEvent += (_, _) => LogAd("rewarded", "open", _rewardedPlacement);
             MaxSdkCallbacks.Rewarded.OnAdClickedEvent += (_, _) => LogAd("rewarded", "click", _rewardedPlacement);
             MaxSdkCallbacks.Rewarded.OnAdReceivedRewardEvent += (_, reward, _) =>
@@ -130,7 +132,6 @@ namespace SDKDemo
                 OnMain(() =>
                 {
                     MaxSdk.LoadRewardedAd(RewardedId);
-                    // Reward is applied after the ad closes so the game never resumes behind the ad
                     if (_earned)
                         _onRewarded?.Invoke();
                     _onRewarded = null;
@@ -152,7 +153,10 @@ namespace SDKDemo
         {
             MaxSdkCallbacks.Interstitial.OnAdLoadedEvent += (_, _) => Debug.Log("[Ads] MAX interstitial loaded");
             MaxSdkCallbacks.Interstitial.OnAdLoadFailedEvent += (_, error) =>
+            {
                 Debug.LogWarning($"[Ads] MAX interstitial load failed: {error.Message}");
+                OnMain(() => RetryLater(() => MaxSdk.LoadInterstitial(InterstitialId)));
+            };
             MaxSdkCallbacks.Interstitial.OnAdDisplayedEvent += (_, _) => LogAd("interstitial", "open", _interstitialPlacement);
             MaxSdkCallbacks.Interstitial.OnAdClickedEvent += (_, _) => LogAd("interstitial", "click", _interstitialPlacement);
             MaxSdkCallbacks.Interstitial.OnAdHiddenEvent += (_, _) =>

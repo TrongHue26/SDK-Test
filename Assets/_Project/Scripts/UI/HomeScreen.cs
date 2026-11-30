@@ -9,6 +9,7 @@ namespace SDKDemo
         [SerializeField] private GameFlow _flow;
         [SerializeField] private Button _playButton;
         [SerializeField] private TMP_Text _bestText;
+        [SerializeField] private GameObject _bannerSlot;
 
         private PlayerData _player;
         private AdService _ads;
@@ -42,6 +43,7 @@ namespace SDKDemo
             if (_player == null) return;
 
             _bestText.text = $"BEST SCORE  {_player.BestScore}";
+            _bannerSlot.SetActive(!_player.AdsRemoved);
         }
     }
 }

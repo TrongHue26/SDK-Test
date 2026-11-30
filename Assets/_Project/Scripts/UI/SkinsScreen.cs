@@ -53,7 +53,6 @@ namespace SDKDemo
             Refresh();
         }
 
-        // Unlocks with coins on first tap, equips if already owned
         private void Select(SkinCatalog.Skin skin)
         {
             if (!_player.OwnedSkins.Contains(skin.Id))

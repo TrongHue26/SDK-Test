@@ -9,7 +9,7 @@ namespace SDKDemo
 
         public void LogEvent(string eventName, params Parameter[] parameters)
         {
-            // Game can run before Firebase is ready or without it, events are just dropped then
+            // dropped until Firebase is ready
             if (!IsReady) return;
 
             FirebaseAnalytics.LogEvent(eventName, parameters);

@@ -90,7 +90,7 @@ namespace SDKDemo
             _topCenter = Vector2.zero;
             _topSize = new Vector2(StartSize, StartSize);
 
-            // Tall base so the tower looks grounded, its top face lines up with a normal block at index 0
+            // tall base, top face sits at block index 0
             var baseBlock = CreateBlock(new Vector3(StartSize, BaseHeight, StartSize), 0);
             baseBlock.transform.localPosition = new Vector3(0f, (BlockHeight - BaseHeight) / 2f, 0f);
             _blocks.Add(baseBlock);
@@ -106,7 +106,6 @@ namespace SDKDemo
             SpawnMoving();
         }
 
-        // Drops the moving block, trims the overhang and spawns the next one
         public void Place()
         {
             if (!IsPlaying || IsPaused) return;
@@ -160,7 +159,6 @@ namespace SDKDemo
             SpawnMoving();
         }
 
-        // Second chance after a miss, widens a thin top block so the run stays playable
         public void Revive()
         {
             _topSize = Vector2.Max(_topSize, Vector2.one * ReviveMinSize);

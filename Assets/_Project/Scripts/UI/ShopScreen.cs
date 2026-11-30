@@ -79,7 +79,7 @@ namespace SDKDemo
         {
             if (_player == null) return;
 
-            _freeCoinsLabel.text = $"FREE  +{_remoteConfig.RewardAmount}";
+            _freeCoinsLabel.text = $"WATCH  +{_remoteConfig.RewardAmount}";
             _coins500Price.text = _iap.GetPrice(IAPService.Coins500);
             _coins2500Price.text = _iap.GetPrice(IAPService.Coins2500);
             _removeAdsPrice.text = _player.AdsRemoved ? "OWNED" : _iap.GetPrice(IAPService.RemoveAds);

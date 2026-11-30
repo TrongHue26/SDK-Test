@@ -22,7 +22,6 @@ namespace SDKDemo
         private readonly RemoteConfigService _remoteConfig = new();
         private readonly CrashlyticsService _crashlytics = new();
 
-        // Game runs right away on local data, Firebase services switch on once ready
         private void Start()
         {
             var player = PlayerData.Load();

@@ -1,10 +1,10 @@
 using System;
+using System.Threading.Tasks;
 using Firebase.Analytics;
 using UnityEngine;
 
 namespace SDKDemo
 {
-    // Shared shape of one ad SDK, AdService picks which one serves each placement
     public abstract class AdNetwork
     {
         public event Action<string> Message;
@@ -31,7 +31,7 @@ namespace SDKDemo
         public abstract void SetBannerVisible(bool visible);
         public abstract void OpenDebugger();
 
-        // Event name carries network, format, step and placement (admob_rewarded_open_revive) so DebugView reads at a glance
+        // e.g. admob_rewarded_open_revive
         public void LogAd(string format, string step, string placement = null, params Parameter[] extra)
         {
             var name = placement == null ? $"{Name}_{format}_{step}" : $"{Name}_{format}_{step}_{placement}";
@@ -43,6 +43,13 @@ namespace SDKDemo
             parameters[2] = new Parameter("placement", placement ?? format);
             extra.CopyTo(parameters, 3);
             _analytics.LogEvent(name, parameters);
+        }
+
+        protected static async void RetryLater(Action load)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(15));
+            if (Application.isPlaying)
+                load();
         }
 
         protected void Notify(string message)

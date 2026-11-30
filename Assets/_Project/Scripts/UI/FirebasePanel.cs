@@ -58,7 +58,7 @@ namespace SDKDemo
             _crashlytics.LogNonFatal(new InvalidOperationException("Demo non-fatal exception"));
         }
 
-        // First tap only warns, second tap really crashes the app
+        // second tap crashes
         private void OnTestCrashClicked()
         {
             if (!_crashArmed)
